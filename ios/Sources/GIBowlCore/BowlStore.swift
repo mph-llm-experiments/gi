@@ -34,7 +34,9 @@ public struct BowlStore {
     }
 
     @discardableResult
-    public func saveCustomFood(name: String, gi: Int?, portions: [Portion], replacing existing: CustomFood? = nil) -> CustomFood {
+    /// Saves a new food, or edits one. An edit keeps the food's source; `source` applies only to new foods.
+    public func saveCustomFood(name: String, gi: Int?, portions: [Portion], replacing existing: CustomFood? = nil,
+                               source: FoodSource? = nil) -> CustomFood {
         if let existing {
             existing.name = name
             existing.gi = gi
@@ -42,7 +44,7 @@ public struct BowlStore {
             save()
             return existing
         }
-        let food = CustomFood(name: name, gi: gi, portions: portions)
+        let food = CustomFood(name: name, gi: gi, portions: portions, sourceNote: source?.note, sourceURL: source?.url)
         context.insert(food)
         save()
         return food

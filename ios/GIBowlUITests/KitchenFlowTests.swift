@@ -276,4 +276,47 @@ final class KitchenFlowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["0–55"].exists && app.staticTexts["70+"].exists)
         snapshot("how-it-works-xxl-bands")
     }
+
+    /// Look up a food that isn't in the data, save it, find it again offline in search.
+    func testLookUpAndSave() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-resetData", "-stubLookup"]
+        app.launch()
+        search(app, "farro")
+        let start = app.buttons["lookup.start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        snapshot("lookup-row")
+        start.tap()
+        XCTAssertTrue(app.staticTexts["Farro, cooked"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.links["Glycemic Index Research Service"].exists)
+        XCTAssertTrue(app.links["USDA FoodData Central"].exists)
+        snapshot("lookup-result")
+        app.buttons["lookup.save"].tap()
+        // Save opens the new food's detail, with its source
+        XCTAssertTrue(app.buttons["portion.1 cup"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.links["Looked up · USDA FoodData Central"].exists)
+        snapshot("lookup-saved-detail")
+        app.navigationBars.buttons.firstMatch.tap()
+        search(app, "farro")
+        XCTAssertTrue(app.staticTexts["Looked up"].waitForExistence(timeout: 5))
+        snapshot("lookup-in-search")
+    }
+
+    func testEditALookupBeforeSaving() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-resetData", "-stubLookup"]
+        app.launch()
+        search(app, "farro")
+        app.buttons["lookup.start"].tap()
+        let edit = app.buttons["lookup.edit"]
+        XCTAssertTrue(edit.waitForExistence(timeout: 5))
+        edit.tap()
+        let name = app.textFields["own.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        XCTAssertEqual(name.value as? String, "Farro, cooked")
+        XCTAssertEqual(app.textFields["own.carbs"].value as? String, "37")
+        snapshot("lookup-edit")
+        app.buttons["own.save"].tap()
+        XCTAssertTrue(app.links["Looked up · USDA FoodData Central"].waitForExistence(timeout: 5))
+    }
 }

@@ -14,6 +14,14 @@ This is the iOS app; the repo root (`~/code/gi`) is the GI Lookup PWA and its da
 - `docs/release.md` — how a release goes, and what to do when it doesn't.
 - `build/` — factory output (derived data, archives, staged install pages); ignored.
 
+## AI lookup
+
+"Look it up" sends the typed food name to `POST https://gi.puddingtime.net/api/lookup` (the repo root's Worker, `src/`), which asks Claude with web search and keeps only numbers whose source page the search returned. Spec: `docs/superpowers/specs/2026-12-09-ai-lookup-design.md` at the repo root.
+
+- The app's token comes from `~/.config/asystem/gi-lookup.xcconfig` (`GI_LOOKUP_TOKEN = ...`), included by `Lookup.xcconfig` and merged into Info.plist through `GIBowl-Info.plist`. The repo is public: the token never goes in it. Without the file the build works and the row is hidden.
+- The Worker's matching secrets are `LOOKUP_TOKEN` (same value) and `ANTHROPIC_API_KEY`.
+- UI tests and screenshots use `-stubLookup` (DEBUG only): a fixed answer, no network.
+
 ## Commands
 
 - `factory doctor` — toolchain, team and this app's release readiness; one fix per failing line.

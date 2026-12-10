@@ -9,17 +9,23 @@ public final class CustomFood {
     public var gi: Int?
     public var portions: [Portion]
     public var createdAt: Date
+    /// Where a looked-up food's numbers came from, like "USDA FoodData Central". Nil for foods you typed in.
+    public var sourceNote: String?
+    /// The page those numbers came from.
+    public var sourceURL: String?
 
-    public init(name: String, gi: Int?, portions: [Portion]) {
+    public init(name: String, gi: Int?, portions: [Portion], sourceNote: String? = nil, sourceURL: String? = nil) {
         id = "u:\(UUID().uuidString)"
         self.name = name
         self.gi = gi
         self.portions = portions
         createdAt = .now
+        self.sourceNote = sourceNote
+        self.sourceURL = sourceURL
     }
 
     public var searchable: SearchableFood {
-        SearchableFood(customID: id, name: name, gi: gi, portions: portions)
+        SearchableFood(customID: id, name: name, gi: gi, portions: portions, sourceNote: sourceNote, sourceURL: sourceURL)
     }
 }
 
