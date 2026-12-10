@@ -7,6 +7,7 @@ export const MAX_NAME = 80;
 const MAX_PORTIONS = 4;
 const MAX_LABEL = 40;
 const MAX_CONTINUATIONS = 3;
+const MAX_NOTE = 200;
 
 const nullable = (schema) => ({ anyOf: [schema, { type: "null" }] });
 
@@ -45,7 +46,9 @@ Glycemic index: report a GI only if you find a published, measured value for thi
 
 Carbs: give two or three everyday household portions (1 cup, 1 medium, 1 slice, 1 tbsp) with net carbs in grams (total carbohydrate minus fiber), from a nutrition database (USDA FoodData Central first) or the product's label. Give that page as carb_source_url, exactly as the search returned it. If you can't find carbs, portions is empty.
 
-name is the food's ordinary name. note is one short plain sentence only when something matters (for example "GI is for the cooked pasta"), otherwise null. No health advice.`;
+When the search results include the original source (glycemicindex.com, a published study, fdc.nal.usda.gov), cite it rather than a blog or shop page that quotes it. Don't spend searches hunting for it: a page that quotes a measured value is fine, and an answer beats a blank.
+
+name is the food's ordinary name. note is one short plain sentence, under 140 characters, only when something matters (for example "GI is for the cooked pasta"), otherwise null. No health advice.`;
 
 export class LookupError extends Error {
   constructor(code, status) {
@@ -68,7 +71,7 @@ export function buildRequest(name) {
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
     output_config: { effort: "low", format: { type: "json_schema", schema: OUTPUT_SCHEMA } },
-    tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 5 }],
+    tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 6 }],
     system: SYSTEM,
     messages: [{ role: "user", content: `Look up: ${name}` }],
   };
@@ -119,6 +122,14 @@ function source(title, url, seen) {
   return { title: cleanTitle, url };
 }
 
+/** Cuts at a word boundary and marks the cut. */
+export function shorten(text, max) {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > max / 2 ? cut.slice(0, space) : cut).replace(/[\s,;:.(]+$/, "")}…`;
+}
+
 /** Turns the model's answer into what the app gets, dropping anything it can't back up. */
 export function interpret(content, requestedName) {
   const raw = finalJSON(content);
@@ -138,7 +149,7 @@ export function interpret(content, requestedName) {
     : [];
 
   const name = cleanName(typeof raw.name === "string" ? raw.name : "") ?? requestedName;
-  const note = typeof raw.note === "string" && raw.note.trim() ? raw.note.trim().slice(0, 200) : null;
+  const note = typeof raw.note === "string" && raw.note.trim() ? shorten(raw.note.trim(), MAX_NOTE) : null;
 
   return {
     name,

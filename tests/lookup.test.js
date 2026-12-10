@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildRequest, cleanName, interpret, lookUp, searchedURLs, MODEL } from "../src/lookup.js";
+import { buildRequest, cleanName, interpret, lookUp, searchedURLs, shorten, MODEL } from "../src/lookup.js";
 import { handleLookup } from "../src/worker.js";
 
 const searchBlock = (...urls) => ({
@@ -91,6 +91,15 @@ test("interpret falls back to the asked name and caps portions", () => {
   const out = interpret([searched, answer({ ...good, name: "", portions })], "farro");
   assert.equal(out.name, "farro");
   assert.equal(out.portions.length, 4);
+});
+
+test("shorten cuts a long note at a word and marks it", () => {
+  assert.equal(shorten("short", 200), "short");
+  const out = shorten("the carb figures are approximate (about 45 g total carbs and under 1 g fiber)", 50);
+  assert.ok(out.length <= 50);
+  assert.ok(out.endsWith("…"));
+  assert.doesNotMatch(out, /\s…$/);
+  assert.equal(out, "the carb figures are approximate (about 45 g…");
 });
 
 test("interpret throws on output that isn't JSON", () => {
