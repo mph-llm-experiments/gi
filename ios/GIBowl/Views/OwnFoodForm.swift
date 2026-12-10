@@ -10,6 +10,8 @@ struct OwnFoodForm: View {
     let onSaved: (SearchableFood) -> Void
     /// Opens straight into taking or choosing a photo.
     var startWithCapture = false
+    /// A lookup to start from; saving keeps its source with the food.
+    var lookup: LookupResult?
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
@@ -115,6 +117,17 @@ struct OwnFoodForm: View {
                 portion2 = editing.portions[1].label
                 carbs2 = String(Int(editing.portions[1].carbs.rounded()))
             }
+        } else if let lookup {
+            name = lookup.name
+            gi = lookup.gi.map(String.init) ?? ""
+            if let first = lookup.portions.first {
+                portion = first.label
+                carbs = String(Int(first.carbs.rounded()))
+            }
+            if lookup.portions.count > 1 {
+                portion2 = lookup.portions[1].label
+                carbs2 = String(Int(lookup.portions[1].carbs.rounded()))
+            }
         } else if let prefillName {
             name = prefillName
         }
@@ -149,7 +162,8 @@ struct OwnFoodForm: View {
             name: name.trimmed,
             gi: gi.positiveInt,
             portions: portions,
-            replacing: editing
+            replacing: editing,
+            source: lookup?.foodSource
         )
         dismiss()
         onSaved(food.searchable)

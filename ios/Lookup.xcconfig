@@ -1,0 +1,4 @@
+// The AI lookup's token (GI_LOOKUP_TOKEN). The repo is public, so the token lives outside it,
+// beside the factory's other secrets. Without that file the build still works and the app
+// hides "Look it up".
+#include? "/Users/mikehall/.config/asystem/gi-lookup.xcconfig"

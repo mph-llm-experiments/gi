@@ -18,6 +18,8 @@ struct MainView: View {
     @State private var showingSettings = false
     @State private var ownFoodName: String?
     @State private var labelFoodName: String?
+    @State private var lookupName: String?
+    private let lookupClient = LookupClient.configured
 
     @State private var query = ""
     @State private var path: [SearchableFood] = []
@@ -46,6 +48,10 @@ struct MainView: View {
                             .accessibilityIdentifier("own.add")
                         Button("Add from a label", systemImage: "text.viewfinder") { labelFoodName = query.trimmed }
                             .accessibilityIdentifier("own.addFromLabel")
+                        if lookupClient != nil {
+                            Button("Look it up", systemImage: "globe") { lookupName = query.trimmed }
+                                .accessibilityIdentifier("lookup.start")
+                        }
                     }
                 }
                 ForEach(results) { food in
@@ -85,6 +91,11 @@ struct MainView: View {
             }
             .sheet(item: $labelFoodName) { name in
                 OwnFoodForm(prefillName: name, editing: nil, onSaved: { path = [$0] }, startWithCapture: true)
+            }
+            .sheet(item: $lookupName) { name in
+                if let lookupClient {
+                    LookupSheet(name: name, client: lookupClient) { path = [$0] }
+                }
             }
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search foods")
             .navigationDestination(for: SearchableFood.self) { food in
@@ -130,7 +141,7 @@ struct FoodRow: View {
             Text(food.name)
                 .lineLimit(typeSize.isAccessibilitySize ? nil : 3)
             if food.source == .custom {
-                Text("Yours")
+                Text(food.isLookedUp ? "Looked up" : "Yours")
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
             }

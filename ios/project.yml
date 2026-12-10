@@ -23,12 +23,16 @@ targets:
         buildPhase: resources
     dependencies:
       - package: GIBowlCore
+    configFiles:
+      Debug: Lookup.xcconfig
+      Release: Lookup.xcconfig
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.mph.GIBowl
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "10"
         GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: GIBowl-Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: GI Bowl
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_NSCameraUsageDescription: Photograph a nutrition label to add a food.

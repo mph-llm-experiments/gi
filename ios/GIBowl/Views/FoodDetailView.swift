@@ -103,7 +103,13 @@ struct FoodDetailView: View {
             }
             .padding()
             if let provenance = food.provenance {
-                Text(provenance)
+                Group {
+                    if let url = food.sourceURL {
+                        Link(destination: url) { Label(provenance, systemImage: "link") }
+                    } else {
+                        Text(provenance)
+                    }
+                }
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)

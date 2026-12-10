@@ -1,3 +1,5 @@
+import Foundation
+
 /// A food the user can search for and add: from the bundled data or their own.
 public struct SearchableFood: Identifiable, Hashable, Sendable {
     public enum Source: String, Sendable {
@@ -16,6 +18,11 @@ public struct SearchableFood: Identifiable, Hashable, Sendable {
     public let portions: [Portion]
     /// Where this food's numbers came from, for the detail screen's footnote.
     public let provenance: String?
+    /// The page a looked-up food's numbers came from.
+    public let sourceURL: URL?
+
+    /// One of your foods that came from a lookup rather than being typed in.
+    public var isLookedUp: Bool { source == .custom && sourceURL != nil }
 
     /// A study row the app can't price: it was never weighed as eaten.
     public var hasNoCarbData: Bool { source == .dataset && portions.isEmpty }
@@ -30,6 +37,7 @@ public struct SearchableFood: Identifiable, Hashable, Sendable {
         gl = food.gl
         portions = food.portions
         provenance = Self.provenance(for: food)
+        sourceURL = nil
     }
 
     private static func provenance(for food: Food) -> String? {
@@ -41,7 +49,7 @@ public struct SearchableFood: Identifiable, Hashable, Sendable {
         return nil
     }
 
-    public init(customID: String, name: String, gi: Int?, portions: [Portion]) {
+    public init(customID: String, name: String, gi: Int?, portions: [Portion], sourceNote: String? = nil, sourceURL: String? = nil) {
         id = customID
         source = .custom
         tier = 0
@@ -50,6 +58,13 @@ public struct SearchableFood: Identifiable, Hashable, Sendable {
         self.gi = gi
         gl = nil
         self.portions = portions
-        provenance = "Added by you"
+        let url = sourceURL.flatMap(URL.init(string:)).flatMap { ["https", "http"].contains($0.scheme) ? $0 : nil }
+        self.sourceURL = url
+        if let url {
+            let note = sourceNote.flatMap { $0.isEmpty ? nil : $0 } ?? url.host() ?? url.absoluteString
+            provenance = "Looked up · \(note)"
+        } else {
+            provenance = "Added by you"
+        }
     }
 }
