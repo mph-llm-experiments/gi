@@ -13,3 +13,12 @@ routes = [
 directory = "./public"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
+
+# Workers Logs: one invocation log per request (URL, method, user agent, status,
+# network), kept by Cloudflare. No request bodies. (pdxmph/tooling#306)
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[observability.logs]
+invocation_logs = true
